@@ -23,23 +23,23 @@ export default function Home() {
       </p>
 
       <div className="flex flex-col sm:flex-row gap-3">
-        <button
-          type="button"
-          className="px-7 py-3.5 bg-accent text-bg font-medium rounded-md hover:bg-accent-hover transition-colors duration-200"
-          disabled
-        >
-          开始一次抽牌 · 即将开放
-        </button>
         <a
-          href="https://github.com"
-          className="px-7 py-3.5 border border-border-hover text-text font-medium rounded-md hover:bg-surface-hover transition-colors duration-200"
+          href="/demo"
+          className="px-7 py-3.5 bg-accent text-bg font-medium rounded-md hover:bg-accent-hover hover:shadow-[0_0_32px_rgba(232,200,133,0.25)] transition-all duration-240 hover:-translate-y-0.5"
         >
-          了解我们
+          ✦ 体验抽牌引擎
+        </a>
+        <a
+          href="#"
+          aria-disabled
+          className="px-7 py-3.5 border border-border-hover text-text-secondary font-medium rounded-md cursor-not-allowed opacity-60"
+        >
+          了解更多 · 即将开放
         </a>
       </div>
 
       <p className="mt-16 text-text-tertiary text-xs font-mono">
-        skeleton @ task #3 · 真实首页见 task #6
+        skeleton @ task #3 + #4 · 真实首页见 task #6
       </p>
     </main>
   );

@@ -1,4 +1,0 @@
-# 抽牌引擎（Task #4 落地）
-# - draw.ts        — 移植自 .claude/skills/daman-ovo-0404-tarot-skill/scripts/draw.py
-# - cards.ts       — 78 张牌静态数据
-# - spreads.ts     — 6 种牌阵定义
