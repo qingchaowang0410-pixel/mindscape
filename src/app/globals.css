@@ -1,0 +1,358 @@
+/* ──────────────────────────────────────────────────────────────
+   心境 Mindscape — Global Styles
+   实现自 docs/DESIGN.md
+   注：所有 @import 必须出现在文件顶部（CSS 规范），不能被其他规则插入
+   ────────────────────────────────────────────────────────────── */
+
+/* ─── 字体加载（必须最先 @import） ─── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+/* ─── 设计 Token（CSS 变量） ─── */
+:root {
+  /* Backgrounds */
+  --bg: #0B0D17;
+  --bg-elevated: #11141F;
+  --surface: #181B2A;
+  --surface-alt: #1F2336;
+  --surface-hover: #242942;
+
+  /* Borders */
+  --border: rgba(232, 226, 213, 0.08);
+  --border-hover: rgba(232, 226, 213, 0.18);
+  --border-strong: rgba(232, 226, 213, 0.24);
+
+  /* Text */
+  --text: #E8E2D5;
+  --text-secondary: #A8A399;
+  --text-tertiary: #6E6A62;
+  --text-quaternary: #4A4842;
+
+  /* Accent — 月光暖金 */
+  --accent: #E8C885;
+  --accent-hover: #F0D49A;
+  --accent-muted: rgba(232, 200, 133, 0.12);
+
+  /* Accent2 — 雾紫 */
+  --accent-2: #9B8FB0;
+  --accent-2-muted: rgba(155, 143, 176, 0.12);
+
+  /* RGB 辅助（rgba 时用） */
+  --bg-rgb: 11, 13, 23;
+  --accent-rgb: 232, 200, 133;
+  --accent-2-rgb: 155, 143, 176;
+  --text-rgb: 232, 226, 213;
+
+  /* Semantic */
+  --success: #7FB17F;
+  --error: #C77B7B;
+  --warning: #D4A574;
+  --info: var(--accent-2);
+
+  /* 牌面专用 */
+  --card-back: linear-gradient(135deg, #1A1E2E 0%, #242942 100%);
+  --card-face: #F5F0E5;
+  --card-ink: #2C2820;
+  --card-gold: #B8945C;
+
+  /* Spacing（4px 基准） */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+  --space-10: 64px;
+  --space-12: 96px;
+  --space-16: 128px;
+  --space-20: 160px;
+  --section-pad-y: var(--space-16);
+  --section-pad-y-mobile: var(--space-10);
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* Fonts */
+  --font-display: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  --font-serif: 'Noto Serif SC', 'Cormorant Garamond', serif;
+  --font-sans: 'Noto Sans SC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-tarot: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-medium: 400ms;
+  --dur-slow: 800ms;
+  --dur-ceremony: 2400ms;
+}
+
+/* ─── Tailwind v4 主题映射（@theme inline 让 utilities 引用 CSS 变量） ─── */
+@theme inline {
+  /* Colors */
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-text-quaternary: var(--text-quaternary);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-muted: var(--accent-muted);
+  --color-accent-2: var(--accent-2);
+  --color-accent-2-muted: var(--accent-2-muted);
+  --color-success: var(--success);
+  --color-error: var(--error);
+  --color-warning: var(--warning);
+
+  /* Fonts */
+  --font-display: var(--font-display);
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  /* Radii */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+}
+
+/* ─── 基础重置 ─── */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* 中文渲染优化 */
+:lang(zh) {
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+/* 选中文字 */
+::selection {
+  background: rgba(var(--accent-rgb), 0.25);
+  color: var(--text);
+}
+
+/* 焦点态：键盘可达性 */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ─── Aurora 背景（首页全局） ─── */
+.aurora-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(at 20% 30%, rgba(var(--accent-rgb), 0.06), transparent 50%),
+    radial-gradient(at 80% 70%, rgba(var(--accent-2-rgb), 0.05), transparent 50%),
+    var(--bg);
+  animation: aurora-drift 24s ease-in-out infinite;
+}
+
+@keyframes aurora-drift {
+  0%, 100% { background-position: 0% 0%, 100% 100%; }
+  50%      { background-position: 10% 5%, 90% 95%; }
+}
+
+/* ─── Hero 渐变光泽标题 ─── */
+.hero-title {
+  background: linear-gradient(
+    100deg,
+    var(--accent) 30%,
+    rgba(255, 255, 255, 0.9) 50%,
+    var(--accent) 70%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shiny-sweep 6s ease-in-out infinite;
+  text-shadow: 0 0 60px rgba(var(--accent-rgb), 0.15);
+}
+
+@keyframes shiny-sweep {
+  from { background-position: -200% 0; }
+  to   { background-position: 200% 0; }
+}
+
+/* ─── SplitText 字符入场 ─── */
+@keyframes split-text-enter {
+  from { opacity: 0; transform: translateY(40%) rotateX(-30deg); }
+  to   { opacity: 1; transform: translateY(0) rotateX(0); }
+}
+
+.hero-char {
+  display: inline-block;
+  opacity: 0;
+  animation: split-text-enter 800ms var(--ease-out) forwards;
+}
+
+/* ─── 通用 fade-up ─── */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.reveal { opacity: 0; }
+.reveal.is-visible { animation: fade-up 800ms var(--ease-out) forwards; }
+
+/* ─── Spotlight 卡片光跟踪 ─── */
+.spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    600px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--accent-rgb), 0.08),
+    transparent 40%
+  );
+  opacity: 0;
+  transition: opacity 320ms;
+  pointer-events: none;
+}
+
+.spotlight:hover::before { opacity: 1; }
+
+/* ─── 阅读类排版（解读结果页） ─── */
+.prose-reading {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.85;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+.prose-reading h3 {
+  font-family: var(--font-serif);
+  color: var(--text);
+  margin: 2em 0 0.5em;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.prose-reading blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 16px;
+  margin: 1.2em 0;
+  color: var(--text);
+  font-style: italic;
+}
+
+.prose-reading code {
+  font-family: var(--font-mono);
+  background: var(--surface-alt);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+
+/* ─── 牌面（3D 翻转） ─── */
+.tarot-card {
+  perspective: 1200px;
+  user-select: none;
+}
+
+.tarot-card__inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 800ms var(--ease-tarot);
+}
+
+.tarot-card--flipped .tarot-card__inner {
+  transform: rotateY(180deg);
+}
+
+.tarot-card__face,
+.tarot-card__back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: inherit;
+}
+
+.tarot-card__back {
+  background: var(--card-back);
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 0 0 1px var(--border-strong),
+    0 20px 40px -10px rgba(0,0,0,0.5),
+    0 0 60px -20px rgba(var(--accent-rgb), 0.15);
+}
+
+.tarot-card__face {
+  background: var(--card-face);
+  color: var(--card-ink);
+  transform: rotateY(180deg);
+}
+
+.tarot-card__face--reversed {
+  transform: rotateY(180deg) rotate(180deg);
+}
+
+/* ─── Reduced Motion（无障碍） ─── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .hero-title {
+    animation: none;
+    background: var(--accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .aurora-bg { animation: none; }
+  .tarot-card__inner { transition: none; }
+}

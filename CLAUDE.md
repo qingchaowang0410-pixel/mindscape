@@ -14,43 +14,54 @@
   不占用 context 窗口。所以注释只有你能看到，Claude 看不到。
   ============================================================ -->
 
-# [项目名称]
+# 心境 Mindscape
 
-<!-- ⬆️ 改成你的项目名。一句话描述帮 Claude 理解上下文 -->
-[一句话描述：这个产品为谁解决什么问题]
+AI 心灵指引工具 —— 为 20-35 岁城市青年提供有深度、不巴纳姆、有具体行动建议的塔罗式自我觉察对话（合规定位：自我觉察工具，非占卜算命）。
+
+详细需求与设计见 @docs/PRD.md 与 @docs/DESIGN.md。
 
 ## 技术栈
 
-<!-- ⬇️ 每次开新项目时填写。Claude 根据这里选择技术方案 -->
-- 框架：[React / Vue / Next.js / Nuxt / 纯 HTML]
-- 样式：[Tailwind CSS / CSS Modules / UnoCSS]
-- 语言：[TypeScript / JavaScript]
-- 后端：[Node.js / Supabase / Firebase / 无]
-- 包管理器：[npm / pnpm / bun]
-- Node 版本：[>=18]
+- 框架：Next.js 16.2.6（App Router + Turbopack）
+- 样式：Tailwind CSS v4（CSS-first config，无 tailwind.config.ts，用 @theme inline）
+- 语言：TypeScript 5
+- React：19.2
+- 后端：Next.js API Routes + Server Actions + Prisma + PostgreSQL（阿里云 RDS，P0 后期接入）
+- AI：DeepSeek API（流式 SSE）
+- 鉴权：Auth.js v5 + 阿里云短信（P0 后期接入）
+- 包管理器：npm
+- Node 版本：>= 20
+
+@AGENTS.md  <!-- Next.js 16 破坏性变更警示，必读 -->
+
 
 ## 命令
 
-<!-- ⬇️ 关键！Claude 无法猜到你的命令。写错/不写 = 浪费 context 反复试错 -->
-- 启动开发：`npm run dev`
+- 启动开发：`npm run dev`（Turbopack）
 - 构建：`npm run build`
+- 启动生产：`npm start`
 - 类型检查：`npx tsc --noEmit`
-- 代码检查：`npx eslint .`
-- 格式化：`npx prettier --write .`
-- 测试：`npm test`
+- 代码检查：`npm run lint`
+- 抽牌脚本（仅本地调试，需 Python 3.10+）：`/opt/homebrew/bin/python3.13 .claude/skills/daman-ovo-0404-tarot-skill/scripts/draw.py --spread <name>`
 
 ## 目录结构
 
-<!-- ⬇️ 只列关键目录。Claude 可以自己读文件树，不需要列每个文件 -->
 ```
 src/
-  components/   # 可复用 UI 组件
-  pages/        # 页面路由
-  hooks/        # 自定义 React/Vue hooks
-  utils/        # 纯函数工具
-  types/        # TypeScript 类型定义
-  styles/       # 全局样式
-  assets/       # 静态资源（图片、字体）
+  app/                    # Next.js App Router（页面 + 路由 + API）
+    (marketing)/          # 首页 / 关于 / 政策 — 无需登录
+    (app)/                # 抽牌 / 历史 / 解读 — 需登录
+    api/                  # API Routes
+  components/             # 可复用 UI 组件
+    ui/                   # 基础组件（Button/Input/Card）
+    tarot/                # 牌面、牌阵展示、洗牌动画
+    reading/              # 解读结果渲染
+  lib/                    # 业务逻辑
+    tarot/                # 抽牌引擎（draw.ts / cards.ts / spreads.ts）
+    ai/                   # DeepSeek 客户端 + Prompt 注入
+    db/                   # Prisma client + 查询封装
+  hooks/                  # 自定义 hooks
+  types/                  # TS 类型定义
 ```
 
 ## 代码规范
@@ -83,8 +94,6 @@ src/
 
 ## NEVER
 
-<!-- ⬇️ 这是最重要的部分之一！明确的禁止清单比模糊的"要注意"有效 10x
-     来自得物实践：写了 NEVER 列表后，Claude 违规率从 ~15% 降到 <2% -->
 - NEVER 使用 `any` 类型，必须定义明确的类型
 - NEVER 在组件中直接调用 API，必须通过 hooks 或 service 层
 - NEVER 硬编码颜色/字号/间距，必须使用 design token 或 Tailwind
@@ -92,6 +101,10 @@ src/
 - NEVER 使用 `git push --force`
 - NEVER 删除你没有创建的文件，除非我明确要求
 - NEVER 一次性重构超过 3 个文件，大重构必须分步进行
+- NEVER 在用户可见文案中出现「占卜」「算命」「预测命运」「转运」「灵签」「风水」「宿命」— 一律换为「自我觉察」「心境映照」「心灵指引」「能量提示」「心理原型」
+- NEVER 使用纯黑 `#000` 或纯白 `#FFF`，永远走 CSS 变量（见 DESIGN.md §2）
+- NEVER 在写 Next.js 代码前忘了查 AGENTS.md 的破坏性变更提醒（v16 vs 训练数据）
+- NEVER 跳过 SKILL.md 三原则：Presence-first / Agency-first / Non-clinical
 
 ## 压缩指令
 
