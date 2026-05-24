@@ -223,6 +223,23 @@ body {
   animation: split-text-enter 800ms var(--ease-out) forwards;
 }
 
+/* 让 inline-block 子元素也能显示渐变文字（background shorthand 不可靠地 inherit 渐变） */
+.hero-title .hero-char {
+  background-image: linear-gradient(
+    100deg,
+    var(--accent) 30%,
+    rgba(255, 255, 255, 0.9) 50%,
+    var(--accent) 70%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    split-text-enter 800ms var(--ease-out) forwards,
+    shiny-sweep 6s ease-in-out infinite;
+}
+
 /* ─── 通用 fade-up ─── */
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(24px); }
