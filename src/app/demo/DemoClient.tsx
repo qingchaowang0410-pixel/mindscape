@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { drawCards, type DrawResult, type SpreadKey } from "@/lib/tarot";
 import { SPREADS, P0_SPREADS } from "@/lib/tarot/spreads";
 import { TarotCard } from "@/components/tarot/TarotCard";
+import { ReadingStream } from "@/components/reading/ReadingStream";
 import { cn } from "@/lib/cn";
 
 type Phase = "select" | "drawing" | "revealed";
@@ -195,18 +196,9 @@ export function DemoClient() {
               ))}
             </div>
 
-            {/* AI 解读占位（Task #5 会接 DeepSeek） */}
+            {/* AI 解读（所有牌翻开后自动触发流式解读） */}
             {phase === "revealed" && flipped.size === result.cards.length && (
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4, duration: 0.6 }}
-                className="mt-6 max-w-2xl text-center"
-              >
-                <div className="inline-block px-4 py-2 bg-surface border border-border rounded-md text-sm text-text-secondary">
-                  ✦ AI 解读将在 Task #5 接入 DeepSeek 后流式输出
-                </div>
-              </motion.div>
+              <ReadingStream draw={result} />
             )}
           </motion.section>
         )}
