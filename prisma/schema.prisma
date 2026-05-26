@@ -1,0 +1,64 @@
+// 心境 Mindscape — Prisma schema
+// 开发期：SQLite 本地（file:./dev.db）
+// 生产期：腾讯云 PostgreSQL — 把 provider 改成 "postgresql" 即可（字段全部兼容）
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── 用户 ───
+model User {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  // 显示名（可选，后续允许用户自定义）
+  nickname  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  readings  Reading[]
+
+  @@index([phone])
+}
+
+// ─── 验证码 ───
+// 不存明文，存 SHA-256 hash；TTL 5 分钟；同手机号 1h ≤ 5 次（应用层限流）
+model VerificationCode {
+  id        String   @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  consumed  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([phone, expiresAt])
+}
+
+// ─── 占卜历史（MVP 最小集：seed + 牌阵 + 问题 + 锚点 + 时间） ───
+// 不缓存 AI 解读文本（看详情时按 seed + cards 重新生成）
+model Reading {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  spread        String   // "single" / "three" / "diamond" / "moon" / "horseshoe" / "celtic"
+  spreadName    String   // 中文名快照（"三牌阵"），避免改 spreads.ts 时影响老记录
+  seed          Float    // mulberry32 32-bit seed（JS 用 Float 兜底，>2^31 时安全）
+  question      String
+  anchor        String?
+  // 卡片 JSON 序列化（避免单独建 Card 表）。结构：DrawnCard[]
+  cardsJson     String
+  timeFactor    String   // "morning" / "afternoon" / "night"
+
+  // 软删除
+  deletedAt     DateTime?
+
+  createdAt     DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, deletedAt])
+}

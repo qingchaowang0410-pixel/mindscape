@@ -60,3 +60,7 @@ next-env.d.ts
 
 # 测试覆盖率（与上面 /coverage 重复但保留以防）
 coverage/
+
+# Prisma 本地 SQLite（开发期生成，不提交）
+prisma/*.db
+prisma/*.db-journal

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
+import { SessionProviderWrapper } from "@/components/providers/SessionProviderWrapper";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -36,9 +37,11 @@ export default function RootLayout({
     <html lang="zh-CN" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-bg text-text">
         <div className="aurora-bg" aria-hidden="true" />
-        <Nav />
-        <div className="flex-1 flex flex-col pt-14 md:pt-16">{children}</div>
-        <Footer />
+        <SessionProviderWrapper>
+          <Nav />
+          <div className="flex-1 flex flex-col pt-14 md:pt-16">{children}</div>
+          <Footer />
+        </SessionProviderWrapper>
       </body>
     </html>
   );

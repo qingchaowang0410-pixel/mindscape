@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSession } from "next-auth/react";
 import { drawCards, SPREADS, type DrawResult, type SpreadKey } from "@/lib/tarot";
 import { TarotCard } from "@/components/tarot/TarotCard";
 import { ReadingStream } from "@/components/reading/ReadingStream";
@@ -19,12 +20,38 @@ const FLIP_INTERVAL = 600; // ms per card
 
 export function DrawFlow({ spreadKey }: DrawFlowProps) {
   const def = SPREADS[spreadKey];
+  const { data: session } = useSession();
 
   const [phase, setPhase] = useState<Phase>("input");
   const [question, setQuestion] = useState("");
   const [anchor, setAnchor] = useState("");
   const [result, setResult] = useState<DrawResult | null>(null);
   const [flipped, setFlipped] = useState<Set<number>>(new Set());
+
+  // 自动落库：登录态 + 抽到结果（每个 result 只保存一次）
+  const savedSeedsRef = useRef<Set<number>>(new Set());
+  useEffect(() => {
+    if (!session?.user?.id) return;
+    if (!result) return;
+    if (savedSeedsRef.current.has(result.seed)) return;
+    savedSeedsRef.current.add(result.seed);
+
+    fetch("/api/readings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        spread: result.spread,
+        spreadName: result.spreadName,
+        seed: result.seed,
+        question: result.question,
+        anchor: anchor.trim() || undefined,
+        cards: result.cards,
+        timeFactor: result.timeFactor,
+      }),
+    }).catch(() => {
+      // 静默失败：保存失败不阻断解读流程
+    });
+  }, [session?.user?.id, result, anchor]);
 
   // 触发抽牌：从 input → shuffle → reveal
   function handleStart() {

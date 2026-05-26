@@ -26,9 +26,9 @@ AI 心灵指引工具 —— 为 20-35 岁城市青年提供有深度、不巴�
 - 样式：Tailwind CSS v4（CSS-first config，无 tailwind.config.ts，用 @theme inline）
 - 语言：TypeScript 5
 - React：19.2
-- 后端：Next.js API Routes + Server Actions + Prisma + PostgreSQL（阿里云 RDS，P0 后期接入）
+- 后端：Next.js API Routes + Server Actions + Prisma + PostgreSQL（腾讯云，生产；开发用 SQLite）
 - AI：DeepSeek API（流式 SSE）
-- 鉴权：Auth.js v5 + 阿里云短信（P0 后期接入）
+- 鉴权：Auth.js v5 + 腾讯云短信
 - 包管理器：npm
 - Node 版本：>= 20
 

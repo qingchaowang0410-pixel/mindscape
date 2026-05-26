@@ -1,3 +1,0 @@
-# 数据库层（Task #7 落地）
-# - client.ts      — Prisma client 单例
-# - readings.ts    — 占卜历史查询封装

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useSession, signOut } from "next-auth/react";
 import { cn } from "@/lib/cn";
 
 const NAV_LINKS = [
@@ -13,6 +14,8 @@ const NAV_LINKS = [
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const { data: session, status } = useSession();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     function onScroll() {
@@ -59,6 +62,60 @@ export function Nav() {
               </Link>
             );
           })}
+
+          {/* 登录态 */}
+          {status === "loading" ? (
+            <span className="px-3 py-1.5 text-sm text-text-tertiary">…</span>
+          ) : session?.user ? (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((v) => !v)}
+                className="ml-1 inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-text-secondary hover:text-text rounded-md transition-colors"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+              >
+                <span className="w-6 h-6 rounded-full bg-accent-muted border border-accent/30 inline-flex items-center justify-center text-accent text-xs">
+                  {session.user.phone?.slice(-2) ?? "我"}
+                </span>
+              </button>
+              {menuOpen && (
+                <div
+                  className="absolute right-0 top-full mt-2 w-44 bg-surface border border-border rounded-lg shadow-lg overflow-hidden"
+                  role="menu"
+                  onMouseLeave={() => setMenuOpen(false)}
+                >
+                  <p className="px-3 py-2 text-xs text-text-tertiary border-b border-border font-mono">
+                    {session.user.phone?.replace(/^(\d{3})\d{4}(\d{4})$/, "$1****$2")}
+                  </p>
+                  <Link
+                    href="/history"
+                    onClick={() => setMenuOpen(false)}
+                    className="block px-3 py-2 text-sm text-text-secondary hover:text-text hover:bg-surface-hover"
+                  >
+                    我的历史
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      signOut({ callbackUrl: "/" });
+                    }}
+                    className="w-full text-left px-3 py-2 text-sm text-text-secondary hover:text-text hover:bg-surface-hover border-t border-border"
+                  >
+                    退出登录
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="ml-1 px-3 py-1.5 text-sm font-medium text-accent hover:text-accent-hover rounded-md transition-colors"
+            >
+              登录
+            </Link>
+          )}
         </div>
       </div>
     </nav>
