@@ -55,7 +55,19 @@ export function Footer() {
         </div>
 
         <div className="mt-10 pt-6 border-t border-border flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs text-text-tertiary">
-          <p>© {new Date().getFullYear()} 心境 Mindscape · 心理映照工具</p>
+          <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+            <p>© {new Date().getFullYear()} 心境 Mindscape · 心理映照工具</p>
+            {process.env.NEXT_PUBLIC_ICP_NUMBER && (
+              <a
+                href="https://beian.miit.gov.cn/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-text-secondary transition-colors"
+              >
+                {process.env.NEXT_PUBLIC_ICP_NUMBER}
+              </a>
+            )}
+          </div>
           <p className="italic">
             「牌显示的是当下能量，你的选择随时可以改变走向」
           </p>

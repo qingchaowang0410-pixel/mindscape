@@ -1,0 +1,71 @@
+# 本地完整生产链路演练（PostgreSQL + 应用 + Nginx）
+# 注意：仅用于"在本机模拟生产部署"，真上线腾讯云时也可用，但更推荐用云数据库 PG（托管 + 备份）
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mindscape-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mindscape
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme-in-env}
+      POSTGRES_DB: mindscape
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432" # 仅本机访问
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mindscape -d mindscape"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: mindscape-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://mindscape:${POSTGRES_PASSWORD:-changeme-in-env}@postgres:5432/mindscape?schema=public
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      DEEPSEEK_API_BASE: ${DEEPSEEK_API_BASE:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      AUTH_SECRET: ${AUTH_SECRET}
+      AUTH_URL: ${AUTH_URL:-https://your-domain.com}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://your-domain.com}
+      TENCENT_SECRET_ID: ${TENCENT_SECRET_ID:-}
+      TENCENT_SECRET_KEY: ${TENCENT_SECRET_KEY:-}
+      TENCENT_SMS_SDK_APP_ID: ${TENCENT_SMS_SDK_APP_ID:-}
+      TENCENT_SMS_SIGN_NAME: ${TENCENT_SMS_SIGN_NAME:-心境}
+      TENCENT_SMS_TEMPLATE_ID: ${TENCENT_SMS_TEMPLATE_ID:-}
+      TENCENT_SMS_REGION: ${TENCENT_SMS_REGION:-ap-guangzhou}
+    ports:
+      - "127.0.0.1:3000:3000" # Nginx 反代，不直接暴露
+    command: >
+      sh -c "npx prisma migrate deploy && node server.js"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: mindscape-nginx
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/ssl:/etc/nginx/ssl:ro # 放 cert.pem / key.pem
+      - nginx_cache:/var/cache/nginx
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  postgres_data:
+  nginx_cache:

@@ -1,0 +1,63 @@
+# 上线部署 workflow（默认不启用 —— 取消注释 `on:` 那段即可）
+#
+# 触发：手动 dispatch 或 push 到 main。
+# 前置：在 GitHub Settings → Secrets 配置以下 secrets：
+#   - SSH_HOST              腾讯云轻量服务器公网 IP
+#   - SSH_USER              ssh 用户名（一般 ubuntu / root / 自建用户）
+#   - SSH_PRIVATE_KEY       部署密钥的私钥内容（pem 文本）
+#   - SSH_PORT              ssh 端口（默认 22）
+#   - DEPLOY_PATH           服务器上项目路径，如 /opt/mindscape
+#
+# 在服务器上预先准备：
+#   - 已 git clone 仓库到 DEPLOY_PATH
+#   - 装好 Node 20 / npm / pm2 / nginx
+#   - .env.production 文件已写好（手工配置敏感凭据）
+
+name: Deploy
+
+# on:
+#   push:
+#     branches: [main]
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Trigger remote deploy via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          script: |
+            set -euo pipefail
+            cd ${{ secrets.DEPLOY_PATH }}
+
+            echo "=== 拉取最新代码 ==="
+            git fetch --depth 1 origin main
+            git reset --hard origin/main
+
+            echo "=== 安装依赖 ==="
+            export PRISMA_ENGINES_MIRROR=https://registry.npmmirror.com/-/binary/prisma
+            npm ci --no-audit --omit=dev
+
+            echo "=== Prisma migrate deploy ==="
+            npx prisma migrate deploy
+
+            echo "=== 构建 ==="
+            npm run build
+
+            echo "=== 重启 PM2 ==="
+            pm2 reload deploy/ecosystem.config.js --update-env || \
+              pm2 start deploy/ecosystem.config.js
+
+            echo "=== 健康检查 ==="
+            sleep 5
+            curl -fsS http://127.0.0.1:3000/api/health || (echo "Health check failed" && exit 1)
+
+            echo "=== ✅ 部署完成 ==="
