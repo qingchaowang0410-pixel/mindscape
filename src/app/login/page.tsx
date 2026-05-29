@@ -19,7 +19,7 @@ export default function LoginPage() {
             登录或注册
           </h1>
           <p className="text-text-tertiary text-sm">
-            一次手机号验证，下次自动登录
+            一次邮件验证，下次自动登录
           </p>
         </header>
 

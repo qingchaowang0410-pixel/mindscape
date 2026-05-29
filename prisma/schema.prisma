@@ -1,6 +1,8 @@
 // 心境 Mindscape — Prisma schema
 // 开发期：SQLite 本地（file:./dev.db）
-// 生产期：腾讯云 PostgreSQL — 把 provider 改成 "postgresql" 即可（字段全部兼容）
+// 生产期：Neon PostgreSQL — 用 scripts/switch-db.mjs postgresql 切 provider
+//
+// 标准表 Account / Session / VerificationToken 由 @auth/prisma-adapter 写入。
 
 generator client {
   provider = "prisma-client-js"
@@ -13,29 +15,62 @@ datasource db {
 
 // ─── 用户 ───
 model User {
-  id        String   @id @default(cuid())
-  phone     String   @unique
-  // 显示名（可选，后续允许用户自定义）
-  nickname  String?
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  nickname      String?
+  image         String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  readings  Reading[]
+  accounts Account[]
+  sessions Session[]
+  readings Reading[]
 
-  @@index([phone])
+  @@index([email])
 }
 
-// ─── 验证码 ───
-// 不存明文，存 SHA-256 hash；TTL 5 分钟；同手机号 1h ≤ 5 次（应用层限流）
-model VerificationCode {
-  id        String   @id @default(cuid())
-  phone     String
-  codeHash  String
-  expiresAt DateTime
-  consumed  Boolean  @default(false)
-  createdAt DateTime @default(now())
+// ─── Auth.js 标准表：OAuth 账户（暂未启用 OAuth，预留） ───
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
 
-  @@index([phone, expiresAt])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+// ─── Auth.js 标准表：服务端 session（如果用 database session 策略） ───
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─── Auth.js 标准表：邮箱 magic link 临时 token ───
+model VerificationToken {
+  identifier String   // 邮箱地址
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
 }
 
 // ─── 占卜历史（MVP 最小集：seed + 牌阵 + 问题 + 锚点 + 时间） ───

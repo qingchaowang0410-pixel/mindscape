@@ -1,66 +1,44 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
-const COOLDOWN_SEC = 60;
+type Stage = "input" | "sent";
 
-type Step = "phone" | "code";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function LoginClient() {
-  const router = useRouter();
   const search = useSearchParams();
-  const callbackUrl = search?.get("callbackUrl") ?? "/history";
+  // /login?check=email 是 Auth.js 默认 verifyRequest 跳转，直接展示 sent 态
+  const initialStage: Stage = search?.get("check") === "email" ? "sent" : "input";
 
-  const [step, setStep] = useState<Step>("phone");
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [cooldown, setCooldown] = useState(0);
+  const [stage, setStage] = useState<Stage>(initialStage);
+  const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string>("");
-  const [devCode, setDevCode] = useState<string>("");
-  const codeInputRef = useRef<HTMLInputElement>(null);
-
-  // 倒计时
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(t);
-  }, [cooldown]);
+  const [error, setError] = useState("");
 
   async function handleSend() {
     setError("");
-    if (!/^1\d{10}$/.test(phone)) {
-      setError("手机号格式不正确（11 位中国大陆手机号）");
+    const trimmed = email.trim();
+    if (!EMAIL_RE.test(trimmed)) {
+      setError("请填写有效的邮箱地址");
       return;
     }
     setLoading(true);
     try {
-      const resp = await fetch("/api/auth/sms/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone }),
+      const result = await signIn("email", {
+        email: trimmed,
+        redirect: false,
+        callbackUrl: "/history",
       });
-      const data = (await resp.json()) as {
-        ok: boolean;
-        message?: string;
-        devCode?: string;
-        provider?: string;
-      };
-      if (!resp.ok || !data.ok) {
-        setError(data.message ?? "验证码发送失败");
+      if (!result || result.error) {
+        setError("邮件发送失败，请稍后再试");
         return;
       }
-      if (data.devCode) {
-        // 开发期：mock 模式服务端会回传 code，直接显示
-        setDevCode(data.devCode);
-      }
-      setStep("code");
-      setCooldown(COOLDOWN_SEC);
-      setTimeout(() => codeInputRef.current?.focus(), 50);
+      setStage("sent");
     } catch {
       setError("网络异常，请稍后重试");
     } finally {
@@ -68,30 +46,8 @@ export function LoginClient() {
     }
   }
 
-  async function handleLogin() {
-    setError("");
-    if (!/^\d{6}$/.test(code)) {
-      setError("请输入 6 位验证码");
-      return;
-    }
-    setLoading(true);
-    try {
-      const result = await signIn("credentials", {
-        phone,
-        code,
-        redirect: false,
-      });
-      if (!result || result.error) {
-        setError("验证码错误或已过期");
-        return;
-      }
-      router.push(callbackUrl);
-      router.refresh();
-    } catch {
-      setError("登录失败，请稍后重试");
-    } finally {
-      setLoading(false);
-    }
+  if (stage === "sent") {
+    return <SentState email={email} onResend={() => setStage("input")} />;
   }
 
   return (
@@ -99,105 +55,49 @@ export function LoginClient() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (step === "phone") handleSend();
-          else handleLogin();
+          handleSend();
         }}
         className="flex flex-col gap-5"
       >
         <div>
           <label
-            htmlFor="phone"
+            htmlFor="email"
             className="block text-xs uppercase tracking-[0.12em] text-text-tertiary mb-2"
           >
-            手机号
+            邮箱地址
           </label>
           <input
-            id="phone"
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel"
-            value={phone}
-            disabled={step === "code"}
-            onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
-            placeholder="请输入 11 位手机号"
+            id="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoFocus
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
             className={cn(
               "w-full px-4 py-3 bg-surface-alt border border-border rounded-lg text-text",
               "placeholder:text-text-quaternary focus:outline-none focus:border-accent",
               "focus:bg-surface transition-colors duration-200",
-              "disabled:opacity-60 disabled:cursor-not-allowed",
             )}
           />
         </div>
 
-        {step === "code" && (
-          <div>
-            <div className="flex items-baseline justify-between mb-2">
-              <label
-                htmlFor="code"
-                className="text-xs uppercase tracking-[0.12em] text-text-tertiary"
-              >
-                验证码
-              </label>
-              <button
-                type="button"
-                onClick={handleSend}
-                disabled={cooldown > 0 || loading}
-                className="text-xs text-accent disabled:text-text-tertiary disabled:cursor-not-allowed hover:underline underline-offset-2"
-              >
-                {cooldown > 0 ? `${cooldown}s 后可重发` : "重新发送"}
-              </button>
-            </div>
-            <input
-              id="code"
-              ref={codeInputRef}
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              placeholder="6 位数字"
-              className="w-full px-4 py-3 bg-surface-alt border border-border rounded-lg text-text placeholder:text-text-quaternary focus:outline-none focus:border-accent focus:bg-surface transition-colors duration-200 tracking-[0.5em] font-mono text-lg text-center"
-            />
-            {devCode && (
-              <p className="mt-2 text-xs text-warning bg-warning/10 border border-warning/30 rounded px-3 py-2">
-                🛠️ 开发模式（Mock SMS）：验证码为{" "}
-                <code className="font-mono">{devCode}</code>
-              </p>
-            )}
-          </div>
-        )}
-
-        {error && (
-          <p className="text-error text-sm">{error}</p>
-        )}
+        {error && <p className="text-error text-sm">{error}</p>}
 
         <Button
           type="submit"
           size="lg"
-          disabled={loading || (step === "phone" ? !phone : !code)}
+          disabled={loading || !email}
           className="w-full"
         >
-          {loading
-            ? "处理中…"
-            : step === "phone"
-              ? "获取验证码"
-              : "登录"}
+          {loading ? "发送中…" : "发送登录链接"}
         </Button>
 
-        {step === "code" && (
-          <button
-            type="button"
-            onClick={() => {
-              setStep("phone");
-              setCode("");
-              setDevCode("");
-              setError("");
-            }}
-            className="text-xs text-text-tertiary hover:text-text-secondary underline-offset-2 hover:underline self-center"
-          >
-            换个手机号
-          </button>
-        )}
+        <p className="text-xs text-text-tertiary text-center leading-relaxed">
+          我们会发一封登录邮件到你的邮箱<br />
+          点邮件里的链接即可自动登录，无需密码。
+        </p>
       </form>
 
       <p className="mt-6 pt-5 border-t border-border text-xs text-text-tertiary text-center leading-relaxed">
@@ -210,6 +110,50 @@ export function LoginClient() {
           隐私政策
         </a>
       </p>
+    </div>
+  );
+}
+
+function SentState({
+  email,
+  onResend,
+}: {
+  email: string;
+  onResend: () => void;
+}) {
+  return (
+    <div className="bg-surface/60 backdrop-blur-sm border border-border rounded-2xl p-6 md:p-8 text-center">
+      <div className="w-12 h-12 mx-auto mb-5 rounded-full bg-accent-muted border border-accent/30 flex items-center justify-center text-2xl text-accent">
+        ✉
+      </div>
+      <h2 className="font-serif text-xl text-text font-medium mb-3">
+        请查收邮件
+      </h2>
+      <p className="text-text-secondary text-sm leading-relaxed mb-6">
+        {email ? (
+          <>
+            登录链接已发到 <span className="text-text font-mono">{email}</span>
+            <br />
+          </>
+        ) : (
+          <>
+            登录链接已发到你的邮箱。
+            <br />
+          </>
+        )}
+        点邮件里的「✦ 登录心境」按钮即可登录。
+      </p>
+      <div className="text-xs text-text-tertiary space-y-2 mb-6">
+        <p>· 链接 10 分钟内有效</p>
+        <p>· 找不到邮件？检查一下垃圾邮件文件夹</p>
+      </div>
+      <button
+        type="button"
+        onClick={onResend}
+        className="text-xs text-accent hover:text-accent-hover underline-offset-4 hover:underline"
+      >
+        换个邮箱 / 重新发送
+      </button>
     </div>
   );
 }

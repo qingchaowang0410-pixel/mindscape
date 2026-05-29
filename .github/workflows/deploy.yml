@@ -1,4 +1,6 @@
-# 上线部署 workflow（默认不启用 —— 取消注释 `on:` 那段即可）
+# ⚠️ 仅 A 路径（腾讯云 SSH 部署）使用
+# B 路径（Vercel）走 Vercel 原生 GitHub 集成，不需要这个 workflow
+# 默认不启用 —— 取消注释 `on:` 那段即可
 #
 # 触发：手动 dispatch 或 push 到 main。
 # 前置：在 GitHub Settings → Secrets 配置以下 secrets：

@@ -210,7 +210,7 @@ src/
 
 - 所有 API 输入参数 Zod 校验
 - 防 CSRF（Next.js Server Actions 默认带）
-- 短信发送限流（手机号 1h ≤ 5 次，IP 1h ≤ 20 次）
+- 邮件 magic link：单次有效、10 分钟 TTL、Auth.js VerificationToken 自动管理
 - 数据库参数化查询（Prisma 默认）
 - 密码/Token 永不进 git（`.env.local` + `.gitignore`）
 - 用户内容过滤（敏感词词库 + DeepSeek 自带审核）

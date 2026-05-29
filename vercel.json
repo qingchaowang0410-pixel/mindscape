@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "prisma generate && prisma migrate deploy && next build",
+  "installCommand": "npm ci --no-audit",
+  "framework": "nextjs",
+  "functions": {
+    "src/app/api/reading/route.ts": {
+      "maxDuration": 60
+    },
+    "src/app/api/health/route.ts": {
+      "maxDuration": 10
+    }
+  },
+  "regions": ["hkg1"]
+}

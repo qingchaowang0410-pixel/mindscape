@@ -75,18 +75,18 @@ export function Nav() {
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
               >
-                <span className="w-6 h-6 rounded-full bg-accent-muted border border-accent/30 inline-flex items-center justify-center text-accent text-xs">
-                  {session.user.phone?.slice(-2) ?? "我"}
+                <span className="w-6 h-6 rounded-full bg-accent-muted border border-accent/30 inline-flex items-center justify-center text-accent text-xs uppercase">
+                  {session.user.email?.[0] ?? session.user.nickname?.[0] ?? "我"}
                 </span>
               </button>
               {menuOpen && (
                 <div
-                  className="absolute right-0 top-full mt-2 w-44 bg-surface border border-border rounded-lg shadow-lg overflow-hidden"
+                  className="absolute right-0 top-full mt-2 w-56 bg-surface border border-border rounded-lg shadow-lg overflow-hidden"
                   role="menu"
                   onMouseLeave={() => setMenuOpen(false)}
                 >
-                  <p className="px-3 py-2 text-xs text-text-tertiary border-b border-border font-mono">
-                    {session.user.phone?.replace(/^(\d{3})\d{4}(\d{4})$/, "$1****$2")}
+                  <p className="px-3 py-2 text-xs text-text-tertiary border-b border-border font-mono truncate">
+                    {session.user.email ?? "已登录"}
                   </p>
                   <Link
                     href="/history"
