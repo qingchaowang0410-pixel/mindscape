@@ -280,12 +280,27 @@ body {
   color: var(--text-secondary);
 }
 
+.prose-reading h2 {
+  font-family: var(--font-serif);
+  color: var(--text);
+  margin: 1.7em 0 0.6em;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
 .prose-reading h3 {
   font-family: var(--font-serif);
   color: var(--text);
-  margin: 2em 0 0.5em;
-  font-size: 20px;
-  font-weight: 500;
+  margin: 1.4em 0 0.4em;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* 逐牌解读的「关键词 / 解读」等前缀标签——重点，用强调金高亮 */
+.prose-reading strong {
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .prose-reading blockquote {

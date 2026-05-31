@@ -16,6 +16,18 @@ interface ReadingStreamProps {
 type Status = "loading" | "streaming" | "done" | "error";
 
 /**
+ * 去除 AI 输出里可能残留的 emoji / 图标符号，保证解读为纯文字排版。
+ * 只匹配表情象形字（Extended_Pictographic）、肤色/旗帜修饰符与变体选择符，
+ * 不影响中文标点、破折号、箭头等正文符号。
+ */
+const EMOJI_PATTERN =
+  /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}]/gu;
+
+function stripEmoji(input: string): string {
+  return input.replace(EMOJI_PATTERN, "");
+}
+
+/**
  * 调用 /api/reading 并流式渲染 AI 解读结果。
  * 自动在挂载时启动，组件卸载时 abort。
  */
@@ -148,7 +160,7 @@ export function ReadingStream({ draw, anchor }: ReadingStreamProps) {
                 ),
               }}
             >
-              {text}
+              {stripEmoji(text)}
             </ReactMarkdown>
             {status === "streaming" && (
               <span className="inline-block w-2 h-4 bg-accent ml-1 animate-pulse align-middle" />
